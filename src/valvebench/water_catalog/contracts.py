@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from ..domain import InputError, FittingCard, integer, object_value, rows, wording
+from ..domain import InputError, FittingCard, integer, object_value, rows, terms, wording
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,46 @@ class Mutation:
             body = body | {'id':key,'updated':when}
             body = validated_record(body)
         return cls(key, kind, when, body)
+
+    @classmethod
+    def try_decode(cls, entry):
+        """Return (mutation, None) or (None, reason) without raising.
+
+        A publication must still go live for its healthy siblings, so a broken
+        change is classified here instead of aborting the whole edition.
+        """
+        try:
+            return cls.decode(entry), None
+        except InputError as exc:
+            return None, str(exc)
+
+
+def event_identity(entry):
+    """Best-effort id used to reconcile a (possibly malformed) event with its ledger row."""
+    if not isinstance(entry, dict):
+        return ''
+    candidate = entry.get('id')
+    if not candidate and isinstance(entry.get('record'), dict):
+        candidate = entry['record'].get('id')
+    try:
+        return wording(candidate if candidate is not None else '', 'id', 80)
+    except InputError:
+        return ''
+
+
+def event_action(entry):
+    if not isinstance(entry, dict):
+        return ''
+    try:
+        return wording(entry.get('action', ''), 'action', 16)
+    except InputError:
+        return ''
+
+
+def searchable_abbreviation(record):
+    """A new/renamed card must keep at least one retrievable word in its label,
+    otherwise the depot search index could never surface the replacement part."""
+    return bool(terms(record.get('label', '')))
 
 
 def catalogue(raw):

@@ -1,7 +1,8 @@
 from collections import Counter
 from ..domain import InputError, CertifiedParts, is_visible, object_value, rows
 from .contracts import patch_options
-from .selection import choose_source, merge_state, release_readiness, verify_delta_timing
+from .selection import (choose_source, merge_state, release_readiness,
+                        verify_delta_timing)
 
 
 class Proposal:
@@ -36,12 +37,31 @@ def resolve(frame, query):
 
 def inventory(frame, query):
     view = resolve(frame,query)
-    report = {'details':release_readiness(frame,query.at),'quarantined':len(view.ingest_findings)}
+    report = {'details':release_readiness(frame,query.at),
+              'quarantined':len(view.ingest_findings),
+              'quarantined_changes':len(change_quarantine(frame))}
     report.update(generation=view.catalog_revision.generation,eligible_records=len(view.records))
     return report
+
+
+def change_quarantine(frame):
+    """Structured ledger of changes isolated at release time.
+
+    Each entry keeps the original event payload so it can be reconciled against
+    the source change order and resent or rolled back as a unit.
+    """
+    return tuple(frame.data.get('change_quarantine', []))
+
+
+def quarantined_change(frame, key):
+    """All isolated ledger rows referencing the original catalog entry id."""
+    return tuple(item for item in change_quarantine(frame) if item.get('id') == key)
 
 
 def quarantine_summary(frame):
     problems = frame.data.get('issues',[])
     by_domain = Counter(line.split(':')[-1].strip() for line in problems)
-    return {'reasons':dict(by_domain.most_common()),'total':len(problems)}
+    changes = Counter(item.get('reason', 'unknown') for item in change_quarantine(frame))
+    return {'reasons':dict(by_domain.most_common()),'total':len(problems),
+            'change_reasons':dict(changes.most_common()),
+            'quarantined_changes':len(change_quarantine(frame))}

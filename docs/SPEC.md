@@ -17,6 +17,23 @@
 回滚请求提供 `expected_cursor`、`generation`、`effective`。回滚产生新游标，保留中间发布历史。
 回执包含游标、来源摘要、原因码、匹配证据和实际业务行动。需要转人工时 `status` 为 `manual-review`。
 
+### 逐条裁决与隔离
+
+一张发布单内的 `changes` 事件逐条裁决，健康事件照常生效，发布不会因单条坏数据整体退回。
+无法生效的事件写入版本数据的 `change_quarantine`，保留原始事件 payload、原条目 `id`、动作、
+稳定原因码与 `recoverable` 标记，可与原变更单逐笔对账：
+
+- `malformed-change`：事件结构不合法（如缺 label、id 不匹配）。
+- `unsearchable-abbreviation`：upsert 的 label 经归一化后没有任何可检索词，照发会让库房检索不到替换件。
+- `unknown-withdraw-target`：withdraw 指向当前目录中不存在的条目，错填停用不生效。
+- `stale-change`：事件 `at` 不新于该键已生效的事件时钟（含迟到旧记录与重复事件），不改写新状态。
+
+被隔离事件不推进该键时钟；可恢复事件更正后凭更晚 `at` 重发即可生效。误删条目经重发 upsert 或
+回滚恢复时，在库数量（`on_hand`）与按原简称构建的检索索引（`postings`）一并恢复。事件 `at` 晚于
+发布 `effective` 的仍按原时序规则拒绝并计入 `issues`，不进入目录也不进入隔离台账。全量 `records`
+替换重置隔离台账；回滚把台账随目标版本整体还原。回执 `quarantined` 中 `quarantined_changes` 与
+`change_reasons` 给出变更级计数，`total`/`reasons` 仍为档案级记录问题计数。
+
 ## 身份与部署
 
 `OPERATOR_KEY` 提供运营密钥。`READER_KEYS` 为 JSON 对象，键是读取密钥，值形如 `{"id":"reader-01","roles":["membership"]}`。
