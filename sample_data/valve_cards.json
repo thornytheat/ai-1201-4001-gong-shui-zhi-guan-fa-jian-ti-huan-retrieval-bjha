@@ -1,0 +1,243 @@
+{
+  "actor": "water-desk",
+  "roles": [
+    "depot"
+  ],
+  "clock": 12000,
+  "effective": 9600,
+  "request": {
+    "text": "蓝标 ｄｎ５０",
+    "context": {
+      "fit": "flange-50",
+      "range": [
+        3,
+        12
+      ],
+      "pressure_bar": 13,
+      "seal": "EPDM",
+      "zone": "river-east"
+    },
+    "limit": 4
+  },
+  "initial": {
+    "records": [
+      {
+        "id": "v-17",
+        "label": "isolating valve DN50",
+        "group": "gate",
+        "text": "isolating valve DN50",
+        "tags": [
+          "water shutoff"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "flange-50"
+          ],
+          "range": [
+            1,
+            16
+          ],
+          "pressure_bar": 16,
+          "part_no": "WF-50-G",
+          "shelf": "C04",
+          "on_hand": 14,
+          "seals": [
+            "EPDM"
+          ],
+          "quality": 0.92,
+          "checks": 16,
+          "zone": "river-east"
+        }
+      },
+      {
+        "id": "v-52",
+        "label": "isolating valve DN50",
+        "group": "gate",
+        "text": "isolating valve DN50",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "flange-50"
+          ],
+          "range": [
+            3,
+            10
+          ],
+          "pressure_bar": 10,
+          "part_no": "WR-50",
+          "shelf": "B17",
+          "on_hand": 8,
+          "seals": [
+            "EPDM"
+          ],
+          "zone": "river-east"
+        }
+      },
+      {
+        "id": "v-3",
+        "label": "isolating valve 1 inch",
+        "group": "ball",
+        "text": "isolating valve 1 inch",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "thread-25"
+          ],
+          "range": [
+            0,
+            20
+          ],
+          "pressure_bar": 20,
+          "part_no": "BR-25",
+          "shelf": "A07",
+          "on_hand": 12,
+          "seals": [
+            "NBR"
+          ],
+          "zone": "dock"
+        }
+      },
+      {
+        "id": "v-81",
+        "label": "butterfly isolating valve",
+        "group": "disc",
+        "text": "butterfly isolating valve",
+        "tags": [],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "flange-50"
+          ],
+          "range": [
+            0,
+            20
+          ],
+          "pressure_bar": 20,
+          "part_no": "DF-50",
+          "shelf": "D01",
+          "on_hand": 0,
+          "seals": [
+            "EPDM"
+          ],
+          "quality": 0.2,
+          "zone": "river-east"
+        }
+      },
+      {
+        "id": "scheduled-replacement",
+        "label": "isolating valve DN50",
+        "group": "gate",
+        "text": "isolating valve DN50",
+        "tags": [
+          "water shutoff"
+        ],
+        "roles": [],
+        "begin": 12060,
+        "until": 21600,
+        "updated": 12060,
+        "meta": {
+          "profiles": [
+            "flange-50"
+          ],
+          "range": [
+            1,
+            16
+          ],
+          "pressure_bar": 16,
+          "part_no": "WF-50-G",
+          "shelf": "C04",
+          "on_hand": 14,
+          "seals": [
+            "EPDM"
+          ],
+          "quality": 0.92,
+          "checks": 16,
+          "zone": "river-east"
+        }
+      },
+      {
+        "id": "invalid-record",
+        "label": "",
+        "group": "gate",
+        "text": "isolating valve DN50",
+        "tags": [
+          "water shutoff"
+        ],
+        "roles": [],
+        "begin": 9600,
+        "until": 21600,
+        "updated": 9950,
+        "meta": {
+          "profiles": [
+            "flange-50"
+          ],
+          "range": [
+            1,
+            16
+          ],
+          "pressure_bar": 16,
+          "part_no": "WF-50-G",
+          "shelf": "C04",
+          "on_hand": 14,
+          "seals": [
+            "EPDM"
+          ],
+          "quality": 0.92,
+          "checks": 16,
+          "zone": "river-east"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "from": "蓝标 DN50",
+        "to": "isolating valve",
+        "begin": 10000,
+        "until": 15000,
+        "priority": 5
+      }
+    ],
+    "signals": [],
+    "campaigns": [],
+    "exposures": [],
+    "config": {}
+  },
+  "incident": {
+    "effective": 11000,
+    "expected_cursor": 1,
+    "patch": {
+      "rules": [
+        {
+          "from": "蓝标 DN50",
+          "to": "thread reducer",
+          "begin": 10900,
+          "until": 14900
+        },
+        {
+          "from": "",
+          "to": "invalid"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "normal": "issue-spare",
+    "degraded": "manual-review",
+    "first": "v-17"
+  }
+}
